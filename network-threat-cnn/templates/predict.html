@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Threat Classification | CyberShield</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+
+    :root {
+        --primary: #2563eb;
+        --secondary: #6366f1;
+        --glass: rgba(255, 255, 255, 0.85);
+        --accent: #10b981;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #f1f5f9;
+        /* Cyber-grid background pattern */
+        background-image: 
+            linear-gradient(rgba(37, 99, 235, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(37, 99, 235, 0.03) 1px, transparent 1px);
+        background-size: 30px 30px;
+        margin: 0;
+        min-height: 100vh;
+        color: #1e293b;
+    }
+
+    /* --- Navbar Improvement --- */
+    .navbar {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 1rem 10%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .logo { font-weight: 800; font-size: 1.5rem; letter-spacing: -1px; }
+    .logo i { color: var(--primary); margin-right: 8px; }
+    .logo span { color: var(--primary); }
+
+    .logout-btn {
+        text-decoration: none;
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 8px 20px;
+        border-radius: 50px;
+        border: 1.5px solid #fee2e2;
+        transition: 0.3s;
+    }
+    .logout-btn:hover { background: #fee2e2; }
+
+    /* --- Main Dashboard Card --- */
+    .page-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 60px 20px;
+    }
+
+    .predict-card {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        max-width: 1000px;
+        width: 100%;
+        padding: 60px;
+        border-radius: 40px; /* As per image */
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        animation: cardEntrance 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes cardEntrance {
+        from { opacity: 0; transform: scale(0.95) translateY(30px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .title { 
+        text-align: center; 
+        font-size: 2.2rem; 
+        font-weight: 800; 
+        margin-bottom: 8px;
+        background: linear-gradient(90deg, #1e293b, #2563eb);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { text-align: center; color: #64748b; margin-bottom: 50px; font-size: 1.1rem; }
+
+    /* --- Input Fields Layout --- */
+    .input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .input-group { position: relative; }
+
+    .input-group label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #475569;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .input-group input {
+        width: 100%;
+        box-sizing: border-box;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        padding: 15px 20px;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+    }
+
+    /* --- Action Button --- */
+    .btn-area { text-align: center; margin-top: 20px; }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: 20px 60px;
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    /* --- Result & Status --- */
+    .result-box {
+        margin-top: 50px;
+        padding: 40px;
+        border-radius: 30px;
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .result-box::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 5px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .attack {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #ef4444;
+        margin: 15px 0;
+        text-shadow: 0 10px 20px rgba(239, 68, 68, 0.1);
+    }
+
+    .confidence-text {
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 8px 20px;
+        border-radius: 50px;
+        display: inline-block;
+    }
+
+</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <i class="fas fa-microchip"></i> Cyber<span>Shield</span>
+    </div>
+
+    <div>
+        <a href="/logout" class="logout-btn">LOGOUT</a>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+    <div class="card predict-card">
+
+        <h2 class="title">
+            <i class="fas fa-shield-halved"></i>
+            Threat Classification Engine
+        </h2>
+        <p class="subtitle">
+            Enter network flow parameters to classify the traffic
+        </p>
+
+        {% if error %}
+        <p class="error-text">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="input-grid">
+                {% for f in features %}
+                <div class="input-group">
+                    <label>{{ f }}</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="{{ f }}"
+                        placeholder="Enter value"
+                        required
+
+                        {% if f == "Destination Port" %}
+                            min="0" max="65535"
+                        {% elif f == "Flow Duration" %}
+                            min="0" max="100000000"
+                        {% elif f == "Total Fwd Packets" %}
+                            min="0" max="100000"
+                        {% elif f == "Total Length of Fwd Packets" %}
+                            min="0" max="100000000"
+                        {% elif f == "Fwd Packet Length Max" %}
+                            min="0" max="20000"
+                        {% elif f == "Fwd Packet Length Min" %}
+                            min="0" max="20000"
+                        {% elif f == "Fwd Packet Length Mean" %}
+                            min="0" max="20000"
+                        {% elif f == "Fwd Packet Length Std" %}
+                            min="0" max="20000"
+                        {% elif f == "Bwd Packet Length Max" %}
+                            min="0" max="20000"
+                        {% elif f == "Bwd Packet Length Min" %}
+                            min="0" max="20000"
+                        {% elif f == "Bwd Packet Length Mean" %}
+                            min="0" max="20000"
+                        {% elif f == "Bwd Packet Length Std" %}
+                            min="0" max="20000"
+                        {% elif f == "Flow Bytes/s" %}
+                            min="0" max="1000000000"
+                        {% elif f == "Flow Packets/s" %}
+                            min="0" max="1000000000"
+                        {% elif f == "Flow IAT Mean" %}
+                            min="0" max="100000000"
+                        {% endif %}
+                    >
+
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="btn-area">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-play"></i> START SYSTEM SCAN
+                </button>
+            </div>
+        </form>
+
+        {% if result %}
+<div class="result-box">
+    <h3>Prediction Result</h3>
+
+    <p class="result-text">
+        <strong>Attack Type:</strong>
+        <span class="attack">{{ result }}</span>
+    </p>
+
+    <p class="confidence-text">
+        <strong>Confidence:</strong> {{ confidence }} %
+    </p>
+
+    <a href="/download_report" class="btn-primary" style="display:block; text-align:center; margin-top:15px;">
+        DOWNLOAD REPORT PDF
+    </a>
+
+</div>
+{% endif %}
+
+
+    </div>
+</div>
+
+</body>
+</html>
